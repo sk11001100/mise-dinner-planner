@@ -15,6 +15,11 @@ const demoServe = (() => {
   return d.toISOString()
 })()
 const demoPlan = computed(() => planMeal(demoRecipes.value, DEFAULT_KITCHEN))
+/** "Lemon and thyme roast chicken" → "Roast chicken" */
+const shortName = (title: string) => {
+  const words = title.split(' ').slice(-2).join(' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
 const { add, draft } = useDraft()
 async function planThisDinner() {
@@ -53,16 +58,17 @@ const features = [
       </div>
 
       <div class="relative">
-        <DishImage name="hero-cooking" alt="A cook finishing a roast chicken, rice and green beans at the same time" size="lg" class="aspect-[4/5] rounded-3xl sm:aspect-[5/5]" />
-        <!-- A real schedule, computed by the planner -->
-        <div class="absolute -bottom-10 left-4 w-[min(400px,calc(100%-2rem))] rounded-2xl border border-line bg-card/95 p-4 shadow-lift backdrop-blur sm:-left-10">
+        <DishImage name="hero-cooking" alt="A cook setting down a roast chicken beside rice and green beans, all ready at the same time" size="lg" class="aspect-[4/5] rounded-3xl sm:aspect-[5/5]" />
+        <!-- A real schedule, computed by the planner. On wide screens it sits over the calm wall on
+             the right of the photo, leaving the cook and the finished dishes in view. -->
+        <div class="mt-4 rounded-2xl border border-line bg-card/95 p-4 shadow-lift backdrop-blur lg:absolute lg:top-[13%] lg:-right-6 lg:mt-0 lg:w-[300px]">
           <div class="flex items-baseline justify-between gap-2">
             <p class="text-[13px] font-semibold">Roast dinner for four</p>
             <p class="text-[12px] text-muted">Start {{ formatClock(atOffset(demoServe, demoPlan.startsAt)) }}</p>
           </div>
           <div class="mt-3 space-y-2">
             <div v-for="(r, i) in demoRecipes" :key="r.id" class="flex items-center gap-2.5">
-              <span class="w-[92px] truncate text-[12px] text-ink-soft">{{ r.title.split(' ').slice(-2).join(' ') }}</span>
+              <span class="w-[92px] truncate text-[12px] text-ink-soft lg:w-[84px]">{{ shortName(r.title) }}</span>
               <div class="relative h-3.5 flex-1">
                 <span
                   v-for="s in demoPlan.steps.filter((x) => x.dishId === r.id)"
@@ -72,7 +78,7 @@ const features = [
                   :style="{
                     left: `${((s.start - demoPlan.startsAt) / -demoPlan.startsAt) * 100}%`,
                     width: `calc(${((s.end - s.start) / -demoPlan.startsAt) * 100}% - 1px)`,
-                    background: r.steps[s.index]!.kind === 'active' ? dishColor(i) : `color-mix(in srgb, ${dishColor(i)} 42%, white)`,
+                    backgroundColor: r.steps[s.index]!.kind === 'active' ? dishColor(i) : `color-mix(in srgb, ${dishColor(i)} 42%, white)`,
                   }"
                 />
               </div>

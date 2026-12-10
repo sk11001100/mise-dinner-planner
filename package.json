@@ -13,7 +13,8 @@
     "typecheck": "npm run typecheck -w @mise/shared",
     "dev": "node scripts/dev.mjs",
     "build": "npm run build -w @mise/shared && npm run build -w @mise/api && npm run build -w @mise/web",
-    "og-image": "node scripts/og-image.mjs"
+    "og-image": "node scripts/og-image.mjs",
+    "images": "node scripts/optimize-images.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2",

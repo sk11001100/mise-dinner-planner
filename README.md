@@ -72,6 +72,7 @@ The database file is created on first start at `apps/api/data/mise.db`, with 12 
 npm test            # scheduler and parser tests
 npm run build       # production build of every package
 npm run og-image    # re-render the link-preview card (apps/web/public/og-image.png)
+npm run images      # make compressed WebP copies of new photos in images/
 ```
 
 Uploaded recipe photos are stored in `apps/api/data/uploads/`, next to the database.
@@ -79,6 +80,8 @@ Uploaded recipe photos are stored in `apps/api/data/uploads/`, next to the datab
 ## Photos
 
 Photos live in `images/` at the project root. Until they exist, the app shows calm placeholders.
+After adding a photo, run `npm run images`: it makes a compressed WebP copy (about a tenth of the size),
+which the app serves instead of the original. Only the WebP copies are committed.
 The prompts used to generate them are in [docs/image-prompts.md](docs/image-prompts.md).
 
 ## Project layout

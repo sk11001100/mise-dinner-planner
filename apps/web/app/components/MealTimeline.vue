@@ -84,7 +84,7 @@ const nowPos = computed(() => (props.now == null || props.now < props.plan.start
               :style="{
                 left: `${pos(s.start)}%`,
                 width: `max(5px, calc(${pos(s.end) - pos(s.start)}% - 2px))`,
-                background: s.step.kind === 'active' ? lane.color : `color-mix(in srgb, ${lane.color} 42%, white)`,
+                backgroundColor: s.step.kind === 'active' ? lane.color : `color-mix(in srgb, ${lane.color} 42%, white)`,
               }"
               :title="`${formatClock(atOffset(serveAt, s.start))} · ${s.step.text} (${formatDuration(s.step.minutes)})`"
             >

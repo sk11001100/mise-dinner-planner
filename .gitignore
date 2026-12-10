@@ -7,3 +7,8 @@ dist
 .env
 coverage
 apps/api/data
+
+# Original photos stay on this computer; the compressed WebP copies made by `npm run images` are committed.
+images/*.png
+images/*.jpg
+images/*.jpeg
