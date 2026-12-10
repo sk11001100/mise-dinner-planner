@@ -111,7 +111,13 @@ const steps = computed(() => {
 })
 
 const open = computed(() => steps.value.filter((s) => !done.value.has(s.key)))
-const due = computed(() => open.value.filter((s) => s.startMs <= now.value).sort((a, b) => a.startMs - b.startMs))
+// Steps that need doing now. Hands-on work comes first, since that is what the cook must do;
+// hands-off steps (roasting, resting) follow as running timers.
+const due = computed(() =>
+  open.value
+    .filter((s) => s.startMs <= now.value)
+    .sort((a, b) => (a.step.kind === b.step.kind ? a.startMs - b.startMs : a.step.kind === 'active' ? -1 : 1)),
+)
 const upNext = computed(() => open.value.filter((s) => s.startMs > now.value).slice(0, 4))
 const serveMs = computed(() => new Date(serveAt.value).getTime())
 const startMs = computed(() => serveMs.value + plan.value.startsAt * 60_000)

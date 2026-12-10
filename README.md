@@ -6,6 +6,35 @@ beans are still green when everyone sits down, is the hard part. Mise solves tha
 Pick your dishes and a serving time. Mise merges the recipes into one schedule for **your** kitchen,
 working backwards from serving time, then walks you through it minute by minute.
 
+![Mise home page: "Every dish ready at the same moment", with a cook serving a roast dinner and a live schedule card](docs/screenshots/home.webp)
+
+## Screenshots
+
+### Meal planner
+
+Four dishes, one oven, one cook. The timeline shows every step on the clock: solid bars need your hands,
+striped bars cook by themselves.
+
+![The meal planner: menu, serving time and kitchen settings on the left, start time, total time and a timeline of every step on the right](docs/screenshots/planner.webp)
+
+### Cook-along mode
+
+What to do now, with countdowns, followed by what is coming up. Open the same meal on a phone and a tablet
+and they stay in sync.
+
+<table>
+  <tr>
+    <td width="68%"><img src="docs/screenshots/cook-mode.webp" alt="Cook mode on a laptop: the hands-on step to do now, hands-off timers below it, and the next steps with their times" /></td>
+    <td width="32%"><img src="docs/screenshots/cook-mode-phone.webp" alt="Cook mode on a phone, showing the same step and timers" /></td>
+  </tr>
+</table>
+
+### Recipe library
+
+Every recipe is broken into timed steps, so any of them can be planned alongside the rest of the meal.
+
+![The recipe library: a grid of dish photos with total and hands-on times and an Add button on each](docs/screenshots/recipes.webp)
+
 ## What it does
 
 - **Meal planner.** Choose dishes, set when you eat and describe your kitchen (cooks, oven shelves, burners).
