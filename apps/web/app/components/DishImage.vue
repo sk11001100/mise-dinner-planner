@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A dish photo, or a calm placeholder until the photo has been generated and saved in /images.
+// A dish photo (built-in or uploaded), or a calm placeholder when there is none yet.
 import { Utensils } from 'lucide-vue-next'
 
 const props = defineProps<{ name: string | null | undefined; alt?: string; size?: 'sm' | 'md' | 'lg' }>()
@@ -25,7 +25,7 @@ const label = computed(() => props.alt ?? '')
     <img
       v-if="!failed"
       ref="img"
-      :src="`/images/${name}.jpg`"
+      :src="imageUrl(name!)"
       :alt="label"
       loading="lazy"
       decoding="async"

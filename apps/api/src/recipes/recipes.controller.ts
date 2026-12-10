@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req, UseGuards } from '@nestjs/common'
 import { parseRecipeText, recipeInputSchema, type RecipeInput } from '@mise/shared'
+import type { Request } from 'express'
 import { z } from 'zod'
 import { AuthGuard, CurrentUser, OptionalAuthGuard } from '../auth/auth.guard.js'
 import type { PublicUser } from '../auth/auth.service.js'
@@ -48,5 +49,18 @@ export class RecipesController {
   @HttpCode(204)
   async remove(@Param('id') id: string, @CurrentUser() user: PublicUser) {
     await this.recipes.remove(id, user.id)
+  }
+
+  /** The request body is the image itself (Content-Type image/jpeg, image/png or image/webp). */
+  @Put(':id/photo')
+  @UseGuards(AuthGuard)
+  setPhoto(@Param('id') id: string, @Req() req: Request, @CurrentUser() user: PublicUser) {
+    return this.recipes.setPhoto(id, req.body, user.id)
+  }
+
+  @Delete(':id/photo')
+  @UseGuards(AuthGuard)
+  removePhoto(@Param('id') id: string, @CurrentUser() user: PublicUser) {
+    return this.recipes.removePhoto(id, user.id)
   }
 }

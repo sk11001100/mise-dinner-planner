@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Plus, Search } from 'lucide-vue-next'
 
-useHead({ title: 'Recipes — Mise' })
+usePageMeta({ title: 'Recipes — Mise', description: 'Recipes broken into timed steps, so any of them can be planned alongside the rest of the meal.' })
 
 const user = useUser()
 const { data: recipes } = await useRecipes()

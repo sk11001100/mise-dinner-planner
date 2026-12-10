@@ -10,6 +10,8 @@ export const config = {
   webOrigins: (process.env.WEB_ORIGINS ?? 'http://localhost:3100,http://127.0.0.1:3100').split(',').map((s) => s.trim()),
   databaseFile: process.env.DATABASE_FILE ?? fileURLToPath(new URL('../data/mise.db', import.meta.url)),
   migrationsFolder: fileURLToPath(new URL('../drizzle', import.meta.url)),
+  /** Photos uploaded for recipes */
+  uploadsDir: process.env.UPLOADS_DIR ?? fileURLToPath(new URL('../data/uploads', import.meta.url)),
   session: {
     cookie: 'mise_session',
     days: 30,

@@ -165,23 +165,32 @@ export function parseRecipeText(input: string): ParsedRecipe {
   }
 
   const steps: RecipeStep[] = stepTexts.map((text) => {
-    const classified = classifyStep(text)
-    const found = findMinutes(text)
-    // "Pour over the syrup and leave to cool for 20 minutes": the long wait is what takes the time.
-    const kind = classified.kind === 'active' && found !== null && found >= 15 && PASSIVE_WORDS.test(text) ? 'passive' : classified.kind
-    const resource = classified.resource
+    const { timeFound, ...fields } = analyzeStep(text)
     const id = stepId()
-    if (found === null) guessed.push(id)
-    return {
-      id,
-      text,
-      minutes: found ?? defaultMinutes(kind, resource),
-      kind,
-      resource,
-      ovenTemp: resource === 'oven' ? findOvenTemp(text) : null,
-      flexMinutes: defaultFlex(text, kind, resource),
-    }
+    if (!timeFound) guessed.push(id)
+    return { id, text, ...fields }
   })
 
   return { title: title || 'Untitled recipe', servings, ingredients, steps, guessed }
+}
+
+/**
+ * Everything that can be read from one step's text: how long, hands-on or not, which equipment,
+ * the oven temperature and how long the result can wait. Used by the importer and by the editor
+ * while a cook types a step.
+ */
+export function analyzeStep(text: string): Omit<RecipeStep, 'id' | 'text'> & { timeFound: boolean } {
+  const classified = classifyStep(text)
+  const found = findMinutes(text)
+  // "Pour over the syrup and leave to cool for 20 minutes": the long wait is what takes the time.
+  const kind = classified.kind === 'active' && found !== null && found >= 15 && PASSIVE_WORDS.test(text) ? 'passive' : classified.kind
+  const resource = classified.resource
+  return {
+    minutes: found ?? defaultMinutes(kind, resource),
+    kind,
+    resource,
+    ovenTemp: resource === 'oven' ? findOvenTemp(text) : null,
+    flexMinutes: defaultFlex(text, kind, resource),
+    timeFound: found !== null,
+  }
 }

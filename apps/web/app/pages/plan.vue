@@ -2,7 +2,7 @@
 import { atOffset, formatClock, formatDuration, type MealDetail, type Recipe } from '@mise/shared'
 import { ArrowRight, CalendarClock, ChefHat, LoaderCircle, Plus, Save, TriangleAlert, X } from 'lucide-vue-next'
 
-useHead({ title: 'Plan a meal — Mise' })
+usePageMeta({ title: 'Plan a meal — Mise', description: 'Choose your dishes and when you want to eat. Get one schedule for your kitchen, minute by minute.' })
 
 const route = useRoute()
 const api = useApi()

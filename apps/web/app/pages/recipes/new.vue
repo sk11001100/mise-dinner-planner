@@ -62,10 +62,16 @@ function writeOwn() {
   ready.value = true
 }
 
-async function save(value: RecipeInput) {
+async function save(value: RecipeInput, photo: PhotoChange) {
   saving.value = true
   try {
     const recipe = await api<Recipe>('/api/recipes', { method: 'POST', body: value })
+    try {
+      await applyPhotoChange<Recipe>(recipe.id, photo)
+    } catch (error) {
+      // The recipe itself is saved; say so, and let the cook add the photo from the edit page.
+      toast(`Recipe saved, but the photo was not: ${readError(error).message}`, 'error')
+    }
     await refreshNuxtData('recipes')
     toast('Recipe saved.')
     await navigateTo(`/recipes/${recipe.slug}`)

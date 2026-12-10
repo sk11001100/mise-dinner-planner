@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyStep, findMinutes, findOvenTemp, parseRecipeText } from '../src'
+import { analyzeStep, classifyStep, findMinutes, findOvenTemp, parseRecipeText } from '../src'
 
 describe('findMinutes', () => {
   it.each([
@@ -43,6 +43,21 @@ describe('classifyStep', () => {
   })
   it('treats simmering as hands-off hob time', () => {
     expect(classifyStep('Cover and simmer for 20 minutes')).toEqual({ kind: 'passive', resource: 'hob' })
+  })
+})
+
+describe('analyzeStep', () => {
+  it('reads time, oven and temperature from a typed step', () => {
+    expect(analyzeStep('Bake the tart at 180°C for 35 minutes.')).toMatchObject({
+      minutes: 35,
+      kind: 'passive',
+      resource: 'oven',
+      ovenTemp: 180,
+      timeFound: true,
+    })
+  })
+  it('says when it had to assume a time', () => {
+    expect(analyzeStep('Chop the parsley')).toMatchObject({ kind: 'active', resource: 'none', timeFound: false })
   })
 })
 

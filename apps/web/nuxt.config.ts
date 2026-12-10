@@ -39,9 +39,19 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'en' },
       title: 'Mise — every dish ready at the same moment',
+      // Fallback link-preview tags for pages rendered only in the browser (the planner and cook
+      // mode). Pages rendered on the server replace these with full, page-specific ones.
       meta: [
         { name: 'description', content: 'Pick your dishes and a serving time. Mise merges the recipes into one schedule so everything is ready together.' },
         { name: 'theme-color', content: '#faf8f4' },
+        { property: 'og:site_name', content: 'Mise' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:title', content: 'Mise — every dish ready at the same moment' },
+        { property: 'og:description', content: 'Pick your dishes and a serving time. Mise merges the recipes into one schedule so everything is ready together.' },
+        { property: 'og:image', content: '/og-image.png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { name: 'twitter:card', content: 'summary_large_image' },
       ],
       link: [
         {

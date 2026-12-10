@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { formatDuration, recipeInputSchema, recipeTimes, type RecipeInput, type RecipeStep } from '@mise/shared'
+import { analyzeStep, formatDuration, recipeInputSchema, recipeTimes, type RecipeInput, type RecipeStep } from '@mise/shared'
 import { ArrowDown, ArrowUp, LoaderCircle, Plus, Trash2 } from 'lucide-vue-next'
 
-const props = defineProps<{ initial: RecipeInput; guessed?: string[]; saving?: boolean; submitLabel: string; serverErrors?: Record<string, string> }>()
-const emit = defineEmits<{ save: [value: RecipeInput] }>()
+const props = defineProps<{
+  initial: RecipeInput
+  /** The recipe's current photo, when editing */
+  image?: string | null
+  guessed?: string[]
+  saving?: boolean
+  submitLabel: string
+  serverErrors?: Record<string, string>
+}>()
+const emit = defineEmits<{ save: [value: RecipeInput, photo: PhotoChange] }>()
 
 const form = reactive<RecipeInput>(structuredClone(toRaw(props.initial)))
+const photo = ref<PhotoChange>({ kind: 'keep' })
 const tagsText = ref(form.tags.join(', '))
 const guessed = ref(new Set(props.guessed ?? []))
 const errors = ref<Record<string, string>>({})
@@ -39,8 +48,21 @@ function moveStep(i: number, by: -1 | 1) {
   const [step] = form.steps.splice(i, 1)
   form.steps.splice(j, 0, step!)
 }
+// Steps whose time and settings the cook has set by hand. Steps of a saved recipe count as set,
+// so changing the wording of a saved step never overwrites its times.
+const manual = new Set<string>(props.guessed === undefined ? props.initial.steps.map((s) => s.id) : [])
+
 function touched(step: RecipeStep) {
   guessed.value.delete(step.id)
+  manual.add(step.id)
+}
+
+/** While a step is typed, fill in its time, oven, hob and hands-on settings from the text. */
+function readStepText(step: RecipeStep) {
+  if (manual.has(step.id)) return
+  const { timeFound, ...fields } = analyzeStep(step.text)
+  Object.assign(step, fields)
+  if (timeFound) guessed.value.delete(step.id)
 }
 
 function submit() {
@@ -57,7 +79,7 @@ function submit() {
     return
   }
   errors.value = {}
-  emit('save', result.data)
+  emit('save', result.data, photo.value)
 }
 
 const stepError = (i: number) => Object.entries(errors.value).find(([k]) => k.startsWith(`steps.${i}.`))?.[1]
@@ -71,6 +93,7 @@ const stepError = (i: number) => Object.entries(errors.value).find(([k]) => k.st
         <input v-model="form.title" class="input" maxlength="90" placeholder="Grandma's lemon cake" />
         <span v-if="errors.title" class="error-text">{{ errors.title }}</span>
       </label>
+      <PhotoField v-model="photo" :current="image ?? null" class="sm:col-span-2" />
       <label class="field sm:col-span-2">
         <span class="field-label">Short description</span>
         <textarea v-model="form.description" class="input" rows="2" maxlength="400" placeholder="One or two sentences about the dish" />
@@ -127,7 +150,7 @@ const stepError = (i: number) => Object.entries(errors.value).find(([k]) => k.st
           <div class="flex items-start gap-3">
             <span class="display pt-1 text-[26px] leading-none text-accent">{{ i + 1 }}</span>
             <div class="flex min-w-0 flex-1 flex-col gap-3">
-              <textarea v-model="step.text" class="input" rows="2" :aria-label="`Step ${i + 1}`" placeholder="What happens in this step" />
+              <textarea v-model="step.text" class="input" rows="2" :aria-label="`Step ${i + 1}`" placeholder="What happens in this step, e.g. Bake at 200°C for 30 minutes" @input="readStepText(step)" />
               <p v-if="guessed.has(step.id)" class="text-[13px] font-medium text-[#8a5d17]">No time was written for this step, so {{ step.minutes }} minutes was assumed. Check it.</p>
               <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" @input="touched(step)" @change="touched(step)">
                 <label class="field">

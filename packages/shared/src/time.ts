@@ -21,3 +21,9 @@ export function formatClock(date: Date | number, locale?: string): string {
 
 /** A stable key for one step of one dish in a meal. */
 export const stepKey = (dishId: string, stepId: string) => `${dishId}:${stepId}`
+
+/** Recipe photos: the browser shrinks them to this many pixels on the long side before upload. */
+export const PHOTO_MAX_SIDE = 1600
+/** Largest photo the API accepts, in bytes. */
+export const PHOTO_MAX_BYTES = 5 * 1024 * 1024
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const

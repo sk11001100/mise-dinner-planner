@@ -2,7 +2,7 @@
 import { atOffset, DEFAULT_KITCHEN, formatClock, formatDuration, planMeal, type Recipe } from '@mise/shared'
 import { ArrowRight, ClipboardPaste, Heater, MonitorSmartphone, Timer, Users } from 'lucide-vue-next'
 
-useHead({ title: 'Mise — every dish ready at the same moment' })
+usePageMeta({ title: 'Mise — every dish ready at the same moment' })
 
 const { data: recipes } = await useRecipes()
 

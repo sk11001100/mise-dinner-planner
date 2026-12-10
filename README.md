@@ -18,6 +18,12 @@ working backwards from serving time, then walks you through it minute by minute.
 - **Live sync.** Open a saved meal on a phone and a tablet: ticking a step on one updates the other instantly.
 - **Recipe import.** Paste a recipe from anywhere. Mise finds the ingredients, the steps, how long each takes,
   whether it is hands-on, and what needs the oven or hob. Steps where it had to guess are highlighted.
+  When writing a recipe by hand, each step's time and equipment are filled in from the text as you type.
+- **Recipe photos.** Add a photo to your own recipes. It is resized and re-encoded in the browser
+  (a 6 MB phone photo becomes a few hundred kilobytes, and location data is dropped), then checked by the
+  API by its actual file content, not its name.
+- **Link previews.** Sharing a link in WhatsApp, Telegram, X, LinkedIn or Slack shows a card with a title,
+  description and image: the dish photo for a recipe, otherwise a branded card rendered from HTML.
 - **Accounts.** Save meals and your own recipes. Planning works without an account.
 
 ## Technology
@@ -65,7 +71,10 @@ The database file is created on first start at `apps/api/data/mise.db`, with 12 
 ```bash
 npm test            # scheduler and parser tests
 npm run build       # production build of every package
+npm run og-image    # re-render the link-preview card (apps/web/public/og-image.png)
 ```
+
+Uploaded recipe photos are stored in `apps/api/data/uploads/`, next to the database.
 
 ## Photos
 

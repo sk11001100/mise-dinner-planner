@@ -9,7 +9,22 @@ const user = useUser()
 const { data: recipe, error } = await useAsyncData(`recipe:${route.params.slug}`, () => api<Recipe>(`/api/recipes/${route.params.slug}`))
 if (error.value || !recipe.value) throw createError({ statusCode: 404, statusMessage: 'Recipe not found', fatal: true })
 
-useHead({ title: `${recipe.value.title} — Mise` })
+// Use the dish photo for link previews, but only once it exists; until then the brand card.
+const photo = recipe.value.image ? imageUrl(recipe.value.image) : null
+const { data: photoReady } = await useAsyncData(`photo-ready:${route.params.slug}`, async () => {
+  if (!photo) return false
+  try {
+    return (await api.raw(photo, { method: 'HEAD' })).ok
+  } catch {
+    return false
+  }
+})
+usePageMeta(() => ({
+  title: `${recipe.value!.title} — Mise`,
+  description: recipe.value!.description || `${recipe.value!.title}: ingredients and timed steps, ready to plan with the rest of your meal.`,
+  image: photoReady.value ? photo : null,
+  type: 'article',
+}))
 
 const times = computed(() => recipeTimes(recipe.value!.steps))
 const mine = computed(() => !!user.value && recipe.value?.authorId === user.value.id)

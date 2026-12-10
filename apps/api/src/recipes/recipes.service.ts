@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common'
-import type { Recipe, RecipeInput } from '@mise/shared'
+import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common'
+import { PHOTO_MAX_BYTES, type Recipe, type RecipeInput } from '@mise/shared'
 import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm'
 import { DATABASE, type Database } from '../db/database.js'
 import { recipes, type RecipeRow } from '../db/schema.js'
+import { deletePhoto, detectImageType, savePhoto } from './photos.js'
 
 export const toRecipe = (row: RecipeRow): Recipe => ({
   id: row.id,
@@ -86,7 +87,28 @@ export class RecipesService {
   }
 
   async remove(id: string, userId: string) {
-    await this.owned(id, userId)
+    const row = await this.owned(id, userId)
     await this.db.delete(recipes).where(eq(recipes.id, id))
+    await deletePhoto(row.image)
+  }
+
+  /** Stores a new photo for one of the user's recipes, replacing any previous one. */
+  async setPhoto(id: string, data: unknown, userId: string): Promise<Recipe> {
+    const row = await this.owned(id, userId)
+    if (!Buffer.isBuffer(data) || !data.length) throw new BadRequestException('Send the photo as a JPEG, PNG or WebP image.')
+    if (data.length > PHOTO_MAX_BYTES) throw new PayloadTooLargeException('That photo is too large. The limit is 5 MB.')
+    const ext = detectImageType(data)
+    if (!ext) throw new BadRequestException('That file is not a JPEG, PNG or WebP image.')
+    const image = await savePhoto(data, ext)
+    await this.db.update(recipes).set({ image, updatedAt: new Date() }).where(eq(recipes.id, id))
+    await deletePhoto(row.image)
+    return toRecipe({ ...row, image })
+  }
+
+  async removePhoto(id: string, userId: string): Promise<Recipe> {
+    const row = await this.owned(id, userId)
+    await this.db.update(recipes).set({ image: null, updatedAt: new Date() }).where(eq(recipes.id, id))
+    await deletePhoto(row.image)
+    return toRecipe({ ...row, image: null })
   }
 }
