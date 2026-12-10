@@ -1,0 +1,32 @@
+{
+  "name": "@mise/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "REST and WebSocket API: accounts, recipes, meals and live cooking sessions.",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -p tsconfig.json",
+    "start": "node --disable-warning=ExperimentalWarning dist/main.js",
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/platform-socket.io": "^12.6.3",
+    "@nestjs/websockets": "^12.6.3",
+    "cookie-parser": "^1.4.7",
+    "drizzle-orm": "^0.45.4",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "@mise/shared": "*"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11"
+  },
+  "type": "module"
+}

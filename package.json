@@ -1,0 +1,21 @@
+{
+  "name": "mise",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Dinner timeline planner: every dish ready at the same moment.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @mise/shared",
+    "test": "npm run test -w @mise/shared",
+    "typecheck": "npm run typecheck -w @mise/shared",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @mise/shared && npm run build -w @mise/api && npm run build -w @mise/web"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vue-tsc": "^3.4.1"
+  }
+}

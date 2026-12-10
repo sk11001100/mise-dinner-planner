@@ -1,0 +1,9 @@
+node_modules
+dist
+.nuxt
+.output
+.data
+*.local
+.env
+coverage
+apps/api/data
